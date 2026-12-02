@@ -1,20 +1,25 @@
 # Cinemax
 
-An ASP.NET Core movie site with real posters, cast details, search, and viewer reviews.
+Ever spent two hours on a movie that wasn't worth it? Cinemax lets you look up a movie and see what people actually think before you press play.
 
-**Live site:** [cinemax.jonathanilori.xyz](https://cinemax.jonathanilori.xyz)
+🌐 **Try it live:** [cinemax.jonathanilori.xyz](https://cinemax.jonathanilori.xyz)
 
 ![Cinemax home page with a featured movie and popular titles](docs/screenshot.jpg)
 
-## Features
+## What you can do
 
-- Browse 300 movies with data from TMDB, filtered by genre
-- Live search by title, director, or cast, with results from TMDB for anything else
-- Open a movie page with its plot, cast, scores, and viewer reviews
-- Read member reviews from TMDB, credited to their authors, alongside reviews posted on Cinemax
-- Register and sign in with ASP.NET Core Identity, with email confirmation and password reset by email
-- Signed-in visitors can add reviews
-- Administrators add movies, manage entries, and moderate reviews
+- **Browse 300 movies** with real posters and data from TMDB, and filter by genre
+- **Search** by title, director or cast, and get results from TMDB for anything not on the site yet
+- **Open any movie** to see its plot, cast, scores and reviews
+- **Read reviews** from TMDB members next to reviews posted on Cinemax
+- **Sign up** with email confirmation and password reset
+- **Write your own reviews** once you're signed in
+- **Admins** can add movies, manage entries and moderate reviews
+
+## Under the hood
+
+- ASP.NET Core MVC, Entity Framework Core and SQLite
+- ASP.NET Core Identity for accounts
 - Server-side validation and protected forms
 - 51 automated tests (MSTest) covering permissions, request security, email flows and the TMDB client
 
@@ -38,3 +43,11 @@ To create the administrator, set `Admin__Email` and `Admin__Password` privately 
 ## Credits
 
 Movie data and images come from [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+
+---
+
+[GitHub](https://github.com/lorris02) • [Portfolio](https://jonathanilori.com/) • [Email](mailto:ilorijonathan947@gmail.com)
