@@ -1,0 +1,68 @@
+@page
+@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = "Two-step sign-in";
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<section class="settings-card">
+    <div class="settings-card-head">
+        <h2>Two-step sign-in</h2>
+        <span class="status-pill @(Model.Is2faEnabled ? "on" : "")">@(Model.Is2faEnabled ? "On" : "Off")</span>
+    </div>
+    <p class="section-note">
+        Two-step sign-in asks for a code from an authenticator app after your password, so nobody can get in with just your password.
+    </p>
+
+    @if (Model.Is2faEnabled)
+    {
+        @if (Model.RecoveryCodesLeft == 0)
+        {
+            <div class="notice notice-danger">
+                <strong>You have no recovery codes left.</strong>
+                You must <a class="text-link" asp-page="./GenerateRecoveryCodes">make a new set of recovery codes</a> before you can sign in with a recovery code.
+            </div>
+        }
+        else if (Model.RecoveryCodesLeft <= 3)
+        {
+            <div class="notice">
+                <strong>You have @Model.RecoveryCodesLeft recovery @(Model.RecoveryCodesLeft == 1 ? "code" : "codes") left.</strong>
+                You should <a class="text-link" asp-page="./GenerateRecoveryCodes">make a new set of recovery codes</a>.
+            </div>
+        }
+
+        <div class="form-actions">
+            <a class="btn btn-ghost btn-sm" asp-page="./GenerateRecoveryCodes">Reset recovery codes</a>
+            @if (Model.IsMachineRemembered)
+            {
+                <form method="post" class="inline-form">
+                    <button type="submit" class="btn btn-ghost btn-sm">Forget this browser</button>
+                </form>
+            }
+            <a class="btn btn-danger-soft btn-sm" asp-page="./Disable2fa">Turn off two-step sign-in</a>
+        </div>
+    }
+</section>
+
+<section class="settings-card">
+    <div class="settings-card-head">
+        <h2>Authenticator app</h2>
+    </div>
+    @if (!Model.HasAuthenticator)
+    {
+        <p class="section-note">Use an app like Google Authenticator or Microsoft Authenticator to get your sign-in codes.</p>
+        <div class="form-actions">
+            <a id="enable-authenticator" class="btn btn-primary btn-sm" asp-page="./EnableAuthenticator">Add authenticator app</a>
+        </div>
+    }
+    else
+    {
+        <p class="section-note">An authenticator app is linked to your account.</p>
+        <div class="form-actions">
+            <a id="enable-authenticator" class="btn btn-ghost btn-sm" asp-page="./EnableAuthenticator">Set up authenticator app</a>
+            <a id="reset-authenticator" class="btn btn-danger-soft btn-sm" asp-page="./ResetAuthenticator">Reset authenticator app</a>
+        </div>
+    }
+</section>

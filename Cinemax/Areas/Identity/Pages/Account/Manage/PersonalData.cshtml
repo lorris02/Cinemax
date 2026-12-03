@@ -1,0 +1,28 @@
+@page
+@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "Your data";
+}
+
+<section class="settings-card">
+    <div class="settings-card-head">
+        <h2>Download your data</h2>
+    </div>
+    <p class="section-note">Get a copy of the personal data on your account as a JSON file.</p>
+    <form id="download-data" asp-page="DownloadPersonalData" method="post" class="form-actions">
+        <button class="btn btn-ghost btn-sm" type="submit">Download</button>
+    </form>
+</section>
+
+<section class="settings-card danger-zone">
+    <div class="settings-card-head">
+        <h2>Delete your account</h2>
+    </div>
+    <p class="section-note">
+        This permanently removes your account and it can't be recovered. You'll be asked for your password first.
+    </p>
+    <div class="form-actions">
+        <a id="delete" class="btn btn-danger-soft btn-sm" asp-page="DeletePersonalData">Delete account</a>
+    </div>
+</section>
