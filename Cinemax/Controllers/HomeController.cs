@@ -45,6 +45,12 @@ namespace Cinemax.Controllers
 
         public IActionResult Status(int id)
         {
+            // Opened directly (not as an error page), there is no real status, so treat it as not found.
+            if (id < 400 || id > 599)
+            {
+                id = StatusCodes.Status404NotFound;
+                Response.StatusCode = id;
+            }
             ViewBag.Code = id;
             return View();
         }

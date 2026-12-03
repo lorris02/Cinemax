@@ -22,11 +22,8 @@ namespace Cinemax.Controllers
         //displays all data for the index view
         public IActionResult Index(string? q = null, int? genreId = null, int page = 1)
         {
-            var query = MovieSearch.Matching(_context.Movies.Include(m => m.Genre).Include(m => m.Reviews), q);
-            if (genreId.HasValue)
-            {
-                query = query.Where(m => m.GenreId == genreId);
-            }
+            var matches = MovieSearch.Matching(_context.Movies.Include(m => m.Genre).Include(m => m.Reviews), q);
+            var query = genreId.HasValue ? matches.Where(m => m.GenreId == genreId) : matches;
             var total = query.Count();
             var pages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
             page = Math.Clamp(page, 1, pages);
@@ -35,7 +32,14 @@ namespace Cinemax.Controllers
             ViewBag.Total = total;
             ViewBag.Page = page;
             ViewBag.Pages = pages;
-            ViewBag.Genres = _context.Genres.OrderBy(g => g.Name).ToList();
+            // When searching, only offer genres that have matches (plus the one already picked).
+            var genres = _context.Genres.OrderBy(g => g.Name).ToList();
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                var matchingGenres = matches.Select(m => m.GenreId).Distinct().ToList();
+                genres = genres.Where(g => g.GenreId == genreId || matchingGenres.Contains(g.GenreId)).ToList();
+            }
+            ViewBag.Genres = genres;
             return View("Index", query.OrderBy(m => m.MovieId).Skip((page - 1) * PageSize).Take(PageSize).ToList());
         }
 

@@ -1,0 +1,27 @@
+@model IEnumerable<Cinemax.Models.Review>
+
+@{
+    ViewData["Title"] = "Your reviews";
+}
+
+<div class="page">
+    <div class="section-head page-head">
+        <div>
+            <h1>Your reviews</h1>
+            <p class="lead-text">Everything you've written on Cinemax</p>
+        </div>
+        <a class="btn btn-primary" asp-action="Create">Write a review</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <p class="empty-state">You haven't written any reviews yet. Pick a movie and share what you thought.</p>
+    }
+    <div class="review-list">
+        @foreach (var item in Model)
+        {
+            <partial name="_ReviewCard" model="item" view-data='new ViewDataDictionary(ViewData) { ["ShowMovie"] = true }' />
+        }
+    </div>
+    <p class="mine-back"><a class="text-link" asp-area="Identity" asp-page="/Account/Manage/Index">Back to your profile</a></p>
+</div>

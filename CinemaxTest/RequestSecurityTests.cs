@@ -136,6 +136,7 @@ public class RequestSecurityTests
     [TestMethod]
     public async Task OpeningATmdbMovieRequiresTheFormToken()
     {
+        client.DefaultRequestHeaders.Add("X-Test-Role", "Customer");
         var response = await client.PostAsync("/Search/Open", new FormUrlEncodedContent(new Dictionary<string, string> { ["tmdbId"] = "1" }));
         Assert.AreEqual(HttpStatusCode.BadRequest, response.StatusCode);
     }

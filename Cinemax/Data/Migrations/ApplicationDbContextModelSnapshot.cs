@@ -124,12 +124,18 @@ namespace Cinemax.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("ReviewId");
 
                     b.HasIndex("MovieId");
 
                     b.HasIndex("TmdbReviewId")
                         .IsUnique();
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("Reviews");
                 });

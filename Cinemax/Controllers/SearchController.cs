@@ -1,4 +1,5 @@
 using Cinemax.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -33,7 +34,8 @@ namespace Cinemax.Controllers
             return Json(new { local, tmdb = await _search.FromTmdbAsync(q, Shown) });
         }
 
-        // Visitors can open any TMDB result, so importing is limited per address.
+        // Signed-in visitors can open any TMDB result, so importing is also limited per address.
+        [Authorize]
         [HttpPost]
         [ValidateAntiForgeryToken]
         [EnableRateLimiting("import")]

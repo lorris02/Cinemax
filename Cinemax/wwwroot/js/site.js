@@ -10,8 +10,16 @@
         return node;
     };
 
+    // Adding a TMDB movie needs an account. The form is only on the page for signed-in visitors,
+    // so guests are sent to log in and come back to the same page afterwards.
+    const signedIn = () => Boolean(document.getElementById('open-tmdb'));
     const openTmdb = (id) => {
         const form = document.getElementById('open-tmdb');
+        if (!form) {
+            const back = location.pathname + location.search;
+            location.href = `/Identity/Account/Login?returnUrl=${encodeURIComponent(back)}`;
+            return;
+        }
         form.elements.tmdbId.value = id;
         form.submit();
     };
@@ -77,7 +85,7 @@
                 panel.append(element('p', 'search-label', 'In Cinemax'), ...local.map((movie) => resultRow(movie)));
             }
             if (tmdb.length) {
-                panel.append(element('p', 'search-label', 'More from TMDB'), ...tmdb.map((movie) => resultRow(movie, 'Open to add')));
+                panel.append(element('p', 'search-label', 'More from TMDB'), ...tmdb.map((movie) => resultRow(movie, signedIn() ? 'Open to add' : 'Log in to add')));
             }
             if (!local.length && !tmdb.length) {
                 panel.append(element('p', 'search-none', `No movies found for "${query}".`));
@@ -168,6 +176,25 @@
     document.querySelectorAll('.toast-note').forEach((toast) => {
         toast.querySelector('.toast-close').addEventListener('click', () => dismiss(toast));
         setTimeout(() => dismiss(toast), 6000);
+    });
+
+    // Delete buttons ask once on the page instead of using the browser's popup.
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        const button = form.querySelector('button[type="submit"]');
+        const label = button.textContent;
+        let armed = false;
+        form.addEventListener('submit', (event) => {
+            if (armed) return;
+            event.preventDefault();
+            armed = true;
+            button.textContent = form.dataset.confirm;
+            button.classList.add('armed');
+            setTimeout(() => {
+                armed = false;
+                button.textContent = label;
+                button.classList.remove('armed');
+            }, 4000);
+        });
     });
 
     document.querySelectorAll('[data-live-search]').forEach(attachLiveSearch);

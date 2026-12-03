@@ -1544,3 +1544,14 @@ textarea.form-control {
         scroll-behavior: auto !important;
     }
 }
+
+/* Delete button after the first tap: the next tap deletes */
+.btn-danger-soft.armed {
+    --bs-btn-bg: var(--danger);
+    --bs-btn-color: #2a0c09;
+    --bs-btn-border-color: var(--danger);
+}
+
+.mine-back {
+    margin-top: 24px;
+}

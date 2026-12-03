@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Cinemax.Data;
 using Cinemax.Models;
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +18,21 @@ namespace Cinemax.Controllers
         {
             _context = context;
         }
+        private string? CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        // The signed-in person's own reviews, newest first.
+        [Authorize]
+        public IActionResult Mine()
+        {
+            var userId = CurrentUserId;
+            var reviews = _context.Reviews
+                .Where(r => r.UserId != null && r.UserId == userId)
+                .OrderByDescending(r => r.ReviewId)
+                .Include(r => r.Movie)
+                .ToList();
+            return View(reviews);
+        }
+
         public IActionResult Index(int page = 1)
         {
             var pages = Math.Max(1, (int)Math.Ceiling(_context.Reviews.Count() / (double)PageSize));
@@ -44,8 +60,14 @@ namespace Cinemax.Controllers
             ViewBag.MovieId = new SelectList(_context.Movies.OrderBy(m => m.MovieTitle).ToList(), "MovieId", "MovieTitle", movieId);
             ViewBag.Movie = _context.Movies.Find(movieId ?? 0);
 
-            // display empty form so users can add a review
-            return View(new Review { MovieId = movieId ?? 0 });
+            // fill in the name this person used last time, so they don't have to type it again
+            var userId = CurrentUserId;
+            var lastName = _context.Reviews
+                .Where(r => r.UserId != null && r.UserId == userId)
+                .OrderByDescending(r => r.ReviewId)
+                .Select(r => r.ReviewerName)
+                .FirstOrDefault();
+            return View(new Review { MovieId = movieId ?? 0, ReviewerName = lastName });
         }
 
         // post method to add a review
@@ -68,6 +90,7 @@ namespace Cinemax.Controllers
             }
 
             // save to db then redirect to index
+            review.UserId = CurrentUserId;
             _context.Reviews.Add(review);
             _context.SaveChanges();
             TempData["Success"] = "Your review was posted.";
@@ -75,7 +98,8 @@ namespace Cinemax.Controllers
         }
 
         //get method to return a populated form for the edit view
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
+        [ReviewOwnerOrAdmin]
         public IActionResult Edit(int id)
         {
             var review = _context.Reviews.Find(id);
@@ -94,7 +118,8 @@ namespace Cinemax.Controllers
 
 
         //post method to save the edited review
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
+        [ReviewOwnerOrAdmin]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(int id, [Bind("ReviewerName,ReviewMessage,ReviewId,Rating,MovieId")] Review review)
@@ -121,11 +146,12 @@ namespace Cinemax.Controllers
             existing.MovieId = review.MovieId;
             _context.SaveChanges();
             TempData["Success"] = "The review was updated.";
-            return RedirectToAction("Index");
+            return User.IsInRole(DatabaseSetup.AdminRole) ? RedirectToAction("Index") : RedirectToAction("Mine");
         }
 
         //get method to confirm deletion of a review
-        [Authorize(Roles = "Administrator")]
+        [Authorize]
+        [ReviewOwnerOrAdmin]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
@@ -141,7 +167,7 @@ namespace Cinemax.Controllers
             _context.Reviews.Remove(review);
             _context.SaveChanges();
             TempData["Success"] = "The review was removed.";
-            return RedirectToAction("Index");
+            return User.IsInRole(DatabaseSetup.AdminRole) ? RedirectToAction("Index") : RedirectToAction("Mine");
         }
 
     }
