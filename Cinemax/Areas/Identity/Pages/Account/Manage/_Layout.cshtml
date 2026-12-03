@@ -2,7 +2,7 @@
     Layout = "/Areas/Identity/Pages/_Layout.cshtml";
     ViewData["PageClass"] = "";
     var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
-    string Active(string name) => page.EndsWith("/" + name) ? "active" : "";
+    var activeTab = page[(page.LastIndexOf('/') + 1)..];
 }
 
 <div class="page-head">
@@ -10,14 +10,7 @@
     <p class="lead-text">Manage your account and sign-in details</p>
 </div>
 <div class="settings">
-    <nav class="settings-nav" aria-label="Profile settings">
-        <a class="@Active("Index")" asp-page="./Index">Profile</a>
-        <a asp-area="" asp-controller="Review" asp-action="Mine">Your reviews</a>
-        <a class="@Active("Email")" asp-page="./Email">Email</a>
-        <a class="@Active("ChangePassword")" asp-page="./ChangePassword">Password</a>
-        <a class="@Active("TwoFactorAuthentication")" asp-page="./TwoFactorAuthentication">Two-step sign-in</a>
-        <a class="@Active("PersonalData")" asp-page="./PersonalData">Your data</a>
-    </nav>
+    <partial name="_ProfileNav" model="activeTab" />
     <div class="settings-body">
         @RenderBody()
     </div>

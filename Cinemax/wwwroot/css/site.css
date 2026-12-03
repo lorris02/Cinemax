@@ -1552,6 +1552,73 @@ textarea.form-control {
     --bs-btn-border-color: var(--danger);
 }
 
-.mine-back {
-    margin-top: 24px;
+.settings-body.settings-wide {
+    max-width: none;
+}
+
+.section-note {
+    margin: 4px 0 0;
+    color: var(--muted);
+}
+
+.settings-card {
+    margin-bottom: 16px;
+    padding: clamp(18px, 4vw, 24px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.settings-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.settings-card-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.settings-card .form-actions {
+    margin-top: 16px;
+}
+
+.settings-card .btn + .btn {
+    margin-left: 0;
+}
+
+.danger-zone {
+    border-color: rgba(255, 123, 114, 0.35);
+}
+
+.status-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.status-pill.on {
+    background: rgba(63, 185, 80, 0.16);
+    color: #56d364;
+}
+
+.notice {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+}
+
+.notice-danger {
+    border-color: rgba(255, 123, 114, 0.4);
+}
+
+.inline-form {
+    display: contents;
 }
